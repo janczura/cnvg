@@ -3,158 +3,212 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0e0a11">
-<title>Castle Nathria VIP Guest</title>
+<meta name="theme-color" content="#1c060e">
+<title>Castle Nathria · The Sire's Gala</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1l5 7-5 7-5-7z' fill='%23a3162f' stroke='%23c9a45c'/%3E%3C/svg%3E">
-<!-- site/index.html in the Castle Nathria look ("VIP Pass"): the same guild.js and the same data, shown as a club poster -
-     every event is a ticket with a date stub, sign-ups grouped by role, the top 3 by HK above the table. When guild.js changes, change both. -->
+<!-- site/index.html in the Castle Nathria look ("The Sire's Gala"): the same guild.js and the same data, shown as a
+     formal reception invitation - velvet, candlelight, gold filigree, sealed wax; every event an invitation card,
+     sign-ups grouped by role, the top 3 by HK above the table. When guild.js changes, change both. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,600;1,400&family=Big+Shoulders+Display:wght@700;800;900&family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
 <style>
-/* Layout: a club-poster header with a stamped VIP badge; each event a perforated ticket (date stub left); the three highest HK as passes above the guest list. */
+/* Layout: a framed invitation - double gold frame around the whole page, a chandelier glow from above,
+   each event a sealed invitation card (wax-seal date, dashed tear-line), the top three by HK as gilded
+   cards above the guest list; warm embers drift up from below. */
 :root {
   color-scheme: dark;
-  --night: #0e0a11; --velvet: #1a1020; --line: #2e2234;
-  --ticket: #84142a; --ticket-deep: #4c0a18; --foil: #e9c57d; --bone: #f3e9e5; --muted: #a797a5;
-  --gothic: "UnifrakturCook", "Old English Text MT", serif;
-  --cond: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
-  --body: "Barlow", "Segoe UI", system-ui, sans-serif;
+  --night: #140409; --velvet: #2e0c18; --panel: #240a13; --line: rgb(201 164 92 / .22);
+  --gold: #c9a45c; --gold-bright: #ecd28a; --cream: #f2e8d8; --muted: #b09a97;
+  --display: "Cormorant Garamond", Georgia, serif;
+  --body: "EB Garamond", Georgia, serif;
+  --script: "Pinyon Script", cursive;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; color: var(--bone); font: 16px/1.5 var(--body);
-  background: radial-gradient(ellipse 60% 45% at 10% 0, rgb(132 20 42 / .4), transparent 70%),
-    radial-gradient(ellipse 45% 35% at 100% 15%, rgb(233 197 125 / .07), transparent 70%), var(--night);
+body { margin: 0; color: var(--cream); font: 17px/1.55 var(--body);
+  background: radial-gradient(ellipse 55% 26% at 50% -4%, rgb(245 195 105 / .16), transparent 72%), /* chandelier above */
+    radial-gradient(ellipse 95% 55% at 50% 112%, rgb(96 12 28 / .5), transparent 72%),
+    repeating-linear-gradient(45deg, transparent 0 36px, rgb(201 164 92 / .028) 36px 37px),
+    repeating-linear-gradient(-45deg, transparent 0 36px, rgb(201 164 92 / .028) 36px 37px),
+    linear-gradient(180deg, #200810, var(--night) 55%, #1a050c);
   background-attachment: fixed; }
-a { color: var(--foil); overflow-wrap: anywhere; }
-:focus-visible { outline: 2px solid var(--foil); outline-offset: 3px; }
+/* the invitation frame: double gold rule around the whole page */
+.frame { position: fixed; inset: 9px; z-index: 40; pointer-events: none;
+  border: 1px solid rgb(201 164 92 / .5); }
+.frame::before { content: ""; position: absolute; inset: 4px; border: 1px solid rgb(201 164 92 / .22); }
+.frame::after { content: ""; position: absolute; top: -5px; left: 50%; width: 9px; height: 9px;
+  transform: translateX(-50%) rotate(45deg); background: var(--night); border: 1px solid var(--gold); }
+/* warm embers drifting up from the candles below */
+.embers { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.embers i { position: absolute; bottom: -8px; width: 3px; height: 3px; border-radius: 50%;
+  background: #f5c76a; box-shadow: 0 0 7px 2px rgb(245 199 106 / .45); opacity: 0;
+  animation: rise 15s linear infinite; }
+.embers i:nth-child(1) { left: 6%; animation-delay: 0s; }
+.embers i:nth-child(2) { left: 21%; animation-duration: 19s; animation-delay: -6s; }
+.embers i:nth-child(3) { left: 38%; animation-duration: 13s; animation-delay: -3s; }
+.embers i:nth-child(4) { left: 63%; animation-duration: 17s; animation-delay: -9s; }
+.embers i:nth-child(5) { left: 79%; animation-duration: 14s; animation-delay: -5s; }
+.embers i:nth-child(6) { left: 94%; animation-duration: 20s; animation-delay: -12s; }
+@keyframes rise {
+  0% { transform: translate(0, 0); opacity: 0; }
+  8% { opacity: .75; }
+  50% { transform: translate(14px, -45vh); }
+  92% { opacity: .4; }
+  100% { transform: translate(-10px, -92vh); opacity: 0; } }
+/* Remornia crosses the hall now and then (built per run by the script at the bottom of the page):
+   a red light gathers, 5-10 red trails light up one after another along a random line,
+   then the sword streaks through them in the same order */
+.remornia { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.remornia > * { position: absolute; opacity: 0; }
+.remornia .glow { border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 45 70 / .55), rgb(163 22 47 / .28) 48%, transparent 72%); }
+.remornia .trail { height: 4px;
+  background: linear-gradient(90deg, transparent, rgb(255 64 84 / .9) 10%, rgb(255 64 84 / .65) 90%, transparent);
+  box-shadow: 0 0 18px 5px rgb(255 32 60 / .5); }
+.remornia .sword { width: 64px; height: 180px; margin: -90px 0 0 -32px;
+  filter: drop-shadow(0 0 8px rgb(255 40 70 / .85)) drop-shadow(0 0 22px rgb(255 0 45 / .45)); }
+
+@media (prefers-reduced-motion: reduce) { .embers i, h1 { animation: none; } .embers, .remornia { display: none; } }
+
+a { color: var(--gold-bright); overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .muted { color: var(--muted); }
-.wrap { max-width: 1000px; margin: 0 auto; padding-inline: 16px; }
+.wrap { max-width: 980px; margin: 0 auto; padding-inline: 20px; }
 
-.poster { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px 20px; padding-block: 48px 8px; }
-.kicker { grid-column: 1 / -1; margin: 0; font: 800 14px/1 var(--cond); letter-spacing: .32em; text-transform: uppercase; color: var(--muted); }
-h1 { margin: 0; font: 700 clamp(52px, 13vw, 128px)/.86 var(--gothic); text-shadow: 0 0 48px rgb(132 20 42 / .95); text-wrap: balance; }
-.stamp { margin-bottom: 10px; padding: 8px 14px 10px; transform: rotate(-8deg); border: 4px double var(--foil); border-radius: 6px;
-  color: var(--foil); text-align: center; font: 900 46px/.85 var(--cond); letter-spacing: .06em; text-transform: uppercase; }
-.stamp span { display: block; margin-top: 4px; font-size: 16px; font-weight: 800; letter-spacing: .42em; }
-/* The Discord link is the VIP entrance: two brass posts and a velvet rope. On hover the rope swings open
-   like a gate, a glint runs across the gold foil and the button glows. */
-.discord { position: relative; justify-self: start; margin: 0 18px 10px; padding: 12px 20px; border-radius: 999px; color: var(--night); text-decoration: none;
-  font: 800 16px/1 var(--cond); letter-spacing: .14em; text-transform: uppercase;
-  background: var(--foil) linear-gradient(105deg, transparent 40%, rgb(255 255 255 / .85) 50%, transparent 60%) 200% 0 / 200% 100% no-repeat;
-  transition: box-shadow .3s, background-position 0s; }
-.discord:hover, .discord:focus-visible { background-position: -100% 0; box-shadow: 0 0 0 3px rgb(233 197 125 / .22), 0 0 32px rgb(200 36 63 / .65);
-  transition: box-shadow .3s, background-position .9s ease; }
-.discord::before, .discord::after { content: ""; position: absolute; bottom: -10px; width: 12px; height: 32px; pointer-events: none;
-  background: radial-gradient(circle, #fbe3a6 0 1.5px, #c9a352 3.5px, #6e501d 5.5px, transparent 6px) top / 12px 12px no-repeat,
-    linear-gradient(90deg, #6e501d, #f1d48e 50%, #6e501d) center 10px / 4px 20px no-repeat,
-    linear-gradient(90deg, #6e501d, #e9c57d 50%, #6e501d) bottom / 12px 3px no-repeat; }
-.discord::before { left: -18px; }
-.discord::after { right: -18px; }
-.rope { position: absolute; top: 22px; left: -12px; width: calc(100% + 24px); height: 34px; overflow: visible; pointer-events: none;
-  transform-origin: 0 0; transition: transform .6s cubic-bezier(.34, 1.56, .64, 1); }
-.discord:hover .rope, .discord:focus-visible .rope { transform: perspective(600px) rotateY(85deg); }
-@media (prefers-reduced-motion: reduce) { .discord, .discord * { transition: none !important; } }
+/* --- the invitation header --- */
+.poster { text-align: center; padding-block: 76px 12px; }
+.kicker { margin: 0; font: 600 13px/1 var(--body); letter-spacing: .52em; text-transform: uppercase; text-indent: .52em; color: var(--muted); }
+.invite { margin: 26px 0 0; font: 400 clamp(26px, 4vw, 40px)/1 var(--script); color: var(--gold-bright); }
+h1 { margin: 14px 0 0; font: 600 clamp(52px, 11vw, 112px)/1 var(--display); letter-spacing: .1em; text-transform: uppercase; text-indent: .1em;
+  color: var(--cream); text-wrap: balance; text-shadow: 0 0 40px rgb(245 195 105 / .22), 0 2px 0 rgb(0 0 0 / .6); }
+.flourish { display: block; width: min(300px, 70%); margin: 22px auto 0; color: var(--gold); }
+/* the occasion, between two rules */
+.stamp { margin: 26px 0 0; font: 600 16px/1.4 var(--body); letter-spacing: .4em; text-transform: uppercase; text-indent: .4em; color: var(--gold); }
+.stamp span { display: block; margin-top: 7px; font: italic 400 16px/1.3 var(--body); letter-spacing: .06em; text-transform: none; text-indent: 0; color: var(--muted); }
+/* the Discord link is the reply card: a slim gold rule that fills with candlelight */
+.discord { display: inline-block; margin-top: 34px; padding: 13px 38px; border: 1px solid var(--gold);
+  color: var(--gold-bright); text-decoration: none; font: 600 14px/1 var(--body); letter-spacing: .3em; text-transform: uppercase; text-indent: .3em;
+  background: rgb(201 164 92 / .04); transition: background .35s, box-shadow .35s, color .35s; }
+.discord:hover, .discord:focus-visible { color: var(--night); background: var(--gold-bright);
+  box-shadow: 0 0 34px rgb(245 195 105 / .35); }
 
-h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 48px 0 16px; font: 900 32px/1 var(--cond); letter-spacing: .06em; text-transform: uppercase; }
-h2 small { font: 400 15px/1.3 var(--body); letter-spacing: 0; text-transform: none; color: var(--muted); }
+h2 { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 16px; margin: 64px 0 22px;
+  font: 600 23px/1.2 var(--display); letter-spacing: .3em; text-transform: uppercase; text-indent: .3em; color: var(--gold); text-align: center; }
+h2::before, h2::after { content: ""; width: 52px; height: 1px; background: linear-gradient(90deg, transparent, rgb(201 164 92 / .7)); }
+h2::after { background: linear-gradient(90deg, rgb(201 164 92 / .7), transparent); }
+h2 small { flex-basis: 100%; font: italic 400 15px/1.4 var(--body); letter-spacing: .02em; text-transform: none; text-indent: 0; color: var(--muted); }
 
-.wanted { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 36px; padding: 14px 18px; border: 1px dashed var(--foil); border-radius: 10px; }
-.wanted > b { font: 900 22px/1 var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--foil); }
-.wanted .who { font: 800 22px/1 var(--cond); letter-spacing: .06em; text-transform: uppercase; }
-.wanted span:last-child { color: var(--muted); }
+.wanted { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 18px; margin-top: 40px;
+  padding: 16px 22px; border: 1px solid var(--line); background: rgb(201 164 92 / .04); text-align: center; }
+.wanted > b { font: 600 15px/1 var(--body); letter-spacing: .3em; text-transform: uppercase; text-indent: .3em; color: var(--gold); }
+.wanted .who { font: 600 19px/1.2 var(--display); letter-spacing: .08em; text-transform: uppercase; }
+.wanted span:last-child { color: var(--muted); font-style: italic; }
 
-/* a ticket: the stub, a perforation with two notches, the main part */
-.ticket { --stub: 112px; display: grid; grid-template-columns: var(--stub) minmax(0, 1fr); margin-bottom: 16px; border-radius: 10px;
-  background: linear-gradient(105deg, var(--ticket), var(--ticket-deep));
-  -webkit-mask: radial-gradient(circle 11px at var(--stub) 0, #0000 98%, #000) top / 100% 51% no-repeat,
-    radial-gradient(circle 11px at var(--stub) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
-  mask: radial-gradient(circle 11px at var(--stub) 0, #0000 98%, #000) top / 100% 51% no-repeat,
-    radial-gradient(circle 11px at var(--stub) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; }
-.stub { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 18px 6px; border-right: 2px dashed rgb(0 0 0 / .5); background: rgb(0 0 0 / .2); text-align: center; }
-.stub .wd { font: 800 14px/1 var(--cond); letter-spacing: .22em; text-transform: uppercase; color: var(--foil); }
-.stub .d { font: 900 58px/.95 var(--cond); }
-.stub .m { font: 800 16px/1 var(--cond); letter-spacing: .22em; text-transform: uppercase; }
-.stub .t { margin-top: 10px; padding: 3px 8px; border: 1px solid rgb(233 197 125 / .6); border-radius: 3px; color: var(--foil); font: 800 16px/1 var(--cond); letter-spacing: .08em; }
-.tmain { min-width: 0; padding: 18px 22px 16px; }
-.ttop { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; }
-.ticket h3 { margin: 0; font: 900 clamp(26px, 4.4vw, 34px)/1 var(--cond); letter-spacing: .03em; text-transform: uppercase; text-wrap: balance; }
-.admit { padding: 4px 8px; border: 1px solid rgb(233 197 125 / .5); border-radius: 3px; color: var(--foil); font: 800 13px/1 var(--cond); letter-spacing: .18em; text-transform: uppercase; white-space: nowrap; }
-.rel { margin: 6px 0 0; font-size: 15px; color: rgb(243 233 229 / .75); }
-.desc { max-width: 70ch; margin: 10px 0 0; white-space: pre-wrap; }
-.lineup { display: grid; gap: 8px; margin-top: 14px; }
-.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.lbl { min-width: 64px; font: 800 14px/1 var(--cond); letter-spacing: .16em; text-transform: uppercase; color: var(--foil); }
-.chip { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; padding: 4px 11px 4px 9px; border-radius: 999px; background: rgb(14 10 17 / .72); font-size: 15px; line-height: 1.2; }
-.chip .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+/* --- an invitation card: sealed date on top, dashed tear-line, the particulars below --- */
+.ticket { position: relative; max-width: 780px; margin: 0 auto 26px; border: 1px solid rgb(201 164 92 / .4);
+  background: linear-gradient(180deg, rgb(46 12 24 / .92), rgb(28 8 15 / .96));
+  box-shadow: 0 16px 44px rgb(0 0 0 / .5), inset 0 1px 0 rgb(255 255 255 / .05); }
+.ticket::before, .ticket::after { content: ""; position: absolute; width: 20px; height: 20px; pointer-events: none; }
+.ticket::before { top: 7px; left: 7px; border-top: 1px solid rgb(201 164 92 / .75); border-left: 1px solid rgb(201 164 92 / .75); }
+.ticket::after { bottom: 7px; right: 7px; border-bottom: 1px solid rgb(201 164 92 / .75); border-right: 1px solid rgb(201 164 92 / .75); }
+.stub { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 18px; padding: 20px 16px 18px;
+  border-bottom: 1px dashed rgb(201 164 92 / .35); background: rgb(0 0 0 / .22); text-align: center; }
+.stub .wd, .stub .m { font: 600 14px/1 var(--body); letter-spacing: .3em; text-transform: uppercase; text-indent: .3em; color: var(--gold); }
+/* the date, pressed into a wax seal */
+.stub .d { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%;
+  border: 1px solid rgb(201 164 92 / .5); background: radial-gradient(circle at 35% 30%, #a72840, #6d1024 62%, #470a17);
+  box-shadow: inset 0 3px 8px rgb(255 255 255 / .14), inset 0 -4px 8px rgb(0 0 0 / .55), 0 4px 10px rgb(0 0 0 / .5);
+  color: var(--gold-bright); font: 700 21px/1 var(--display); text-shadow: 0 1px 2px rgb(0 0 0 / .6); }
+.stub .t { font: italic 400 16px/1 var(--body); color: var(--cream); }
+.tmain { min-width: 0; padding: 26px 30px 24px; text-align: center; }
+.ttop { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 6px 16px; }
+.ticket h3 { margin: 0; font: 600 clamp(24px, 4vw, 32px)/1.15 var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--cream); text-wrap: balance; }
+.admit { font: italic 400 15px/1 var(--body); letter-spacing: .04em; color: var(--gold); }
+.rel { margin: 8px 0 0; font: italic 400 16px/1.4 var(--body); color: rgb(242 232 216 / .72); }
+.desc { max-width: 58ch; margin: 14px auto 0; white-space: pre-wrap; color: rgb(242 232 216 / .88); }
+.lineup { display: grid; gap: 10px; margin-top: 18px; }
+.chips { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px; }
+.lbl { flex-basis: 100%; font: 600 13px/1 var(--body); letter-spacing: .28em; text-transform: uppercase; text-indent: .28em; color: var(--gold); }
+.chip { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; padding: 4px 13px; border: 1px solid var(--line);
+  border-radius: 999px; background: rgb(20 4 9 / .7); font-size: 15px; line-height: 1.3; }
+.chip .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .chip small { color: var(--muted); }
-.chip em { color: var(--foil); font-size: 13px; }
-.meta { margin: 12px 0 0; font-size: 14px; color: rgb(243 233 229 / .78); }
-.meta b { color: var(--bone); }
-.meta + .meta { margin-top: 4px; }
-.meta [class^="c-"] { color: inherit; } /* class colors don't read on crimson; the chips carry them */
-.hint { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
-.past > summary { cursor: pointer; margin-bottom: 16px; color: var(--muted); }
-.past > summary:hover { color: var(--foil); }
-.ticket.used { filter: grayscale(.8) brightness(.75); }
+.chip em { color: var(--gold); font-size: 13px; }
+.meta { margin: 13px 0 0; font-size: 15px; color: rgb(242 232 216 / .78); }
+.meta b { color: var(--cream); font-weight: 600; }
+.meta + .meta { margin-top: 5px; }
+.meta [class^="c-"] { color: inherit; } /* class colors don't read on velvet; the chips carry them */
+.hint { margin: 6px 0 0; font: italic 400 15px/1.5 var(--body); color: var(--muted); }
+.past > summary { cursor: pointer; margin-bottom: 18px; text-align: center; font: italic 400 16px/1 var(--body); color: var(--muted); }
+.past > summary:hover { color: var(--gold-bright); }
+.ticket.used { filter: grayscale(.7) brightness(.72); }
 
-/* the top three, as passes */
-.podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
-.pass { position: relative; overflow: hidden; padding: 16px 18px; border: 1px solid var(--line); border-radius: 10px; background: linear-gradient(160deg, var(--velvet), var(--night)); }
-.pass:first-child { border-color: rgb(233 197 125 / .65); }
-.pass::after { content: attr(data-rank); position: absolute; right: 8px; bottom: -26px; font: 900 128px/1 var(--cond); color: rgb(255 255 255 / .05); }
-.pass .no { font: 800 13px/1 var(--cond); letter-spacing: .2em; text-transform: uppercase; color: var(--foil); }
-.pass .name { display: block; margin-top: 8px; font: 900 28px/1 var(--cond); letter-spacing: .03em; text-transform: uppercase; overflow-wrap: anywhere; }
-.pass .hk { margin-top: 10px; font: 900 42px/1 var(--cond); font-variant-numeric: tabular-nums; }
-.pass .hk small { margin-left: 4px; font-size: 18px; color: var(--muted); }
-.pass p { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+/* the top three, as gilded cards of the court */
+.podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; max-width: 860px; margin: 0 auto 16px; }
+.pass { position: relative; overflow: hidden; padding: 22px 18px; border: 1px solid var(--line); text-align: center;
+  background: linear-gradient(180deg, rgb(46 12 24 / .85), rgb(24 7 13 / .9)); }
+.pass:first-child { border-color: rgb(201 164 92 / .75); box-shadow: 0 0 26px rgb(245 195 105 / .12); }
+.pass::after { content: attr(data-rank); position: absolute; right: 6px; bottom: -30px; font: 600 120px/1 var(--display); color: rgb(255 255 255 / .05); }
+.pass .no { font: 600 12px/1 var(--body); letter-spacing: .3em; text-transform: uppercase; text-indent: .3em; color: var(--gold); }
+.pass .name { display: block; margin-top: 10px; font: 600 25px/1.15 var(--display); letter-spacing: .06em; text-transform: uppercase; overflow-wrap: anywhere; }
+.pass .hk { margin-top: 10px; font: 700 38px/1 var(--display); font-variant-numeric: tabular-nums; }
+.pass .hk small { margin-left: 4px; font: italic 400 15px/1 var(--body); color: var(--muted); }
+.pass p { margin: 6px 0 0; font: italic 400 14px/1.4 var(--body); color: var(--muted); }
 
-.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: rgb(26 16 32 / .75); }
+.table-wrap { overflow-x: auto; max-width: 860px; margin: 0 auto; border: 1px solid rgb(201 164 92 / .35); background: rgb(24 7 13 / .8); }
 table { width: 100%; border-collapse: collapse; font-size: 15px; }
-th, td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
-thead th { background: var(--velvet); color: var(--foil); font: 800 13px/1 var(--cond); letter-spacing: .14em; text-transform: uppercase; }
+th, td { padding: 9px 13px; border-bottom: 1px solid rgb(201 164 92 / .12); text-align: left; white-space: nowrap; }
+thead th { background: rgb(201 164 92 / .07); color: var(--gold); font: 600 12px/1 var(--body); letter-spacing: .22em; text-transform: uppercase; }
 tbody tr:last-child > * { border-bottom: 0; }
-tbody tr:hover { background: rgb(132 20 42 / .2); }
+tbody tr:hover { background: rgb(201 164 92 / .06); }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
-.rank { color: var(--muted); font: 800 17px/1 var(--cond); }
+.rank { color: var(--muted); font: 500 15px/1 var(--display); }
 /* total HK as a bar growing from the right, behind the number */
-.hk { background: linear-gradient(to left, rgb(200 36 63 / .45) var(--w), transparent var(--w)) right center / 100% 55% no-repeat; }
-.mainpill { margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--ticket); font: 800 11px/1.4 var(--cond); letter-spacing: .14em; text-transform: uppercase; vertical-align: 1px; }
-.prof { width: 20px; height: 20px; margin-right: 3px; border-radius: 4px; vertical-align: middle; }
+.hk { background: linear-gradient(to left, rgb(163 22 47 / .4) var(--w), transparent var(--w)) right center / 100% 55% no-repeat; }
+.mainpill { margin-left: 7px; padding: 1px 8px; border: 1px solid rgb(201 164 92 / .55); color: var(--gold);
+  font: italic 400 12px/1.4 var(--body); vertical-align: 1px; }
+.prof { width: 20px; height: 20px; margin-right: 3px; border-radius: 50%; vertical-align: middle; }
 .prof.max { box-shadow: 0 0 6px 2px #ffd100; } /* maxed skill (300) */
 
-footer.wrap { padding-block: 32px 40px; color: var(--muted); font: 800 13px/1.4 var(--cond); letter-spacing: .24em; text-transform: uppercase; }
+footer.wrap { padding-block: 44px 48px; text-align: center; color: var(--muted);
+  font: 500 12px/1.6 var(--body); letter-spacing: .34em; text-transform: uppercase; text-indent: .34em; }
 
 /* WoW class colors */
 .c-Warrior { color: #c69b6d; } .c-Paladin { color: #f48cba; } .c-Hunter { color: #aad372; } .c-Rogue { color: #fff468; }
 .c-Priest { color: #ffffff; } .c-Shaman { color: #0070dd; } .c-Mage { color: #3fc7eb; } .c-Warlock { color: #8788ee; } .c-Druid { color: #ff7c0a; }
 
 @media (max-width: 640px) {
+  .frame { inset: 6px; }
   .podium { grid-template-columns: minmax(0, 1fr); }
-  .ticket { --stub: 80px; }
-  .stub { justify-content: flex-start; }
-  .stub .d { font-size: 44px; }
-  .tmain { padding: 14px 14px 12px; }
-  .lbl { min-width: 0; flex-basis: 100%; }
-  .stamp { font-size: 32px; padding: 6px 10px 8px; }
-  .stamp span { font-size: 12px; }
+  .tmain { padding: 20px 16px 18px; }
+  .lbl { letter-spacing: .18em; text-indent: .18em; }
+  .stamp { font-size: 14px; letter-spacing: .28em; text-indent: .28em; }
+  h2 { letter-spacing: .18em; text-indent: .18em; }
 }
 </style>
 </head>
 <body>
+<div class="frame" aria-hidden="true"></div>
+<div class="embers" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="remornia" aria-hidden="true"></div>
 <header class="poster wrap">
-  <p class="kicker">Revendreth · By invitation only</p>
+  <p class="kicker">Revendreth · The Shadowlands</p>
+  <p class="invite">You are cordially invited to</p>
   <h1>Castle Nathria</h1>
-  <div class="stamp">VIP<span>Guest</span></div>
-  <a id="discord" class="discord" hidden>Get on the list · Discord<svg class="rope" viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M1 2Q50 60 99 2" fill="none" stroke="#5c0d1d" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-    <path d="M1 2Q50 60 99 2" fill="none" stroke="#b81f3a" stroke-width="4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-    <path d="M1 1Q50 59 99 1" fill="none" stroke="#f08a9b" stroke-width="1.2" stroke-linecap="round" opacity=".6" vector-effect="non-scaling-stroke"/>
-  </svg></a>
+  <svg class="flourish" viewBox="0 0 240 24" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round">
+      <path d="M10 12 C 46 4 76 20 108 12"/>
+      <path d="M230 12 C 194 4 164 20 132 12"/>
+      <circle cx="10" cy="12" r="1.8"/><circle cx="230" cy="12" r="1.8"/>
+    </g>
+    <path d="M120 5.5 l6.5 6.5 -6.5 6.5 -6.5 -6.5z" fill="currentColor"/>
+  </svg>
+  <p class="stamp">The Sire's Gala<span>By invitation only</span></p>
+  <a id="discord" class="discord" hidden>Accept the invitation · Discord</a>
 </header>
 <main id="app" class="wrap"><p class="hint">Loading…</p></main>
-<footer class="wrap">Castle Nathria VIP Guest · World of Warcraft: Forever</footer>
+<footer class="wrap">Castle Nathria · The Sire's Gala · World of Warcraft</footer>
 <script>
 // Names come from Discord: everything from the data goes through esc().
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -185,7 +239,7 @@ const ticket = (e, used) => {
     <div class="stub"><span class="wd">${part({ weekday: 'short' })}</span><span class="d">${d.getDate()}</span><span class="m">${part({ month: 'short' })}</span>
       <span class="t">${part({ hour: '2-digit', minute: '2-digit' })}</span></div>
     <div class="tmain">
-      <div class="ttop"><h3>${esc(e.title)}</h3><span class="admit">Admit · ${e.minLevel ? `level ${Number(e.minLevel)}+` : 'all levels'}</span></div>
+      <div class="ttop"><h3>${esc(e.title)}</h3><span class="admit">${e.minLevel ? `level ${Number(e.minLevel)}+` : 'all guests'}</span></div>
       <p class="rel">${part({ weekday: 'long', day: 'numeric', month: 'long' })}${used ? '' : ` · ${rel(e.startsAt)}`}</p>
       ${e.description ? `<p class="desc">${esc(e.description)}</p>` : ''}
       ${yes.length ? `<div class="lineup">${lineup.map(([label, list]) => `<div class="chips"><span class="lbl">${label} ${list.length}</span>${list.map(chip).join('')}</div>`).join('')}</div>`
@@ -210,12 +264,12 @@ function render({ events, characters, discord, recruiting }) {
   const top = characters.slice(0, 3).filter(c => Number(c.hk) > 0);
   const most = Math.max(1, ...characters.map(c => Number(c.hk) || 0));
   document.getElementById('app').innerHTML = `
-    ${wanted.length ? `<div class="wanted"><b>Wanted</b><span class="who">${wanted.join(' · ')}</span><span>Join our Discord and type <b>/apply</b>.</span></div>` : ''}
-    <h2>Upcoming <small>Sign up on Discord, with the buttons under the event's post.</small></h2>
+    ${wanted.length ? `<div class="wanted"><b>The court recruits</b><span class="who">${wanted.join(' · ')}</span><span>Join our Discord and type <b>/apply</b>.</span></div>` : ''}
+    <h2>The Programme <small>Sign up on Discord, with the buttons under the event's post.</small></h2>
     ${upcoming.map(e => ticket(e)).join('') || '<p class="hint">No events planned.</p>'}
     <p class="hint">Events in your own calendar: add <a href="${esc(ics)}">${esc(ics)}</a> as a calendar from URL
       (Google Calendar: Other calendars → From URL; Proton Calendar: Add calendar from URL).</p>
-    <h2>Guest list <small>Characters by honorable kills</small></h2>
+    <h2>The Guest List <small>Characters by honourable kills</small></h2>
     ${top.length ? `<div class="podium">${top.map(pass).join('')}</div>` : ''}
     <div class="table-wrap"><table>
       <thead><tr><th class="num">#</th><th>Character</th><th class="num">Level</th><th>Class</th><th>Role</th><th>Professions</th><th class="num">Total HK</th><th class="num">World HK</th><th>Player</th></tr></thead>
@@ -225,7 +279,7 @@ function render({ events, characters, discord, recruiting }) {
         <td class="num hk" style="--w:${(Number(c.hk) || 0) / most * 100}%">${Number(c.hk)}</td><td class="num">${Number(c.world_hk)}</td><td>${esc(c.player)}</td></tr>`).join('')
         || '<tr><td colspan="9" class="muted">No one has added a character yet (on Discord: /character add).</td></tr>'}</tbody>
     </table></div>
-    ${past.length ? `<h2>Past events</h2><details class="past"><summary>Show (${past.length})</summary>${past.map(e => ticket(e, true)).join('')}</details>` : ''}`;
+    ${past.length ? `<h2>Evenings Past</h2><details class="past"><summary>Reveal (${past.length})</summary>${past.map(e => ticket(e, true)).join('')}</details>` : ''}`;
 }
 
 // Loaded by hand with a query string: GitHub Pages lets browsers cache files for 10 minutes.
@@ -234,6 +288,80 @@ script.src = 'guild.js?' + Date.now();
 script.onload = () => render(window.GUILD);
 script.onerror = () => { document.getElementById('app').innerHTML = '<p class="hint">No data (guild.js).</p>'; };
 document.head.append(script);
+</script>
+<script>
+// Remornia: 5-10 red lines (ends off-screen) light up one after another at random angles,
+// then the sword quickly streaks along each line in that same order.
+(() => {
+  const host = document.querySelector('.remornia');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const SWORD = `<svg class="sword" viewBox="0 0 120 340">
+    <path d="M60 2l6 14-6 10-6-10z" fill="#c9a45c"/>
+    <rect x="56.5" y="24" width="7" height="46" rx="2" fill="#7a1526"/>
+    <rect x="55.5" y="32" width="9" height="3" fill="#c9a45c"/>
+    <rect x="55.5" y="48" width="9" height="3" fill="#c9a45c"/>
+    <path d="M62 76c14-16 30-21 46-15-10 5-13 12-11 21-9-7-17-3-21 6-5-7-10-9-14-6z" fill="#9c2334" stroke="#c9a45c" stroke-linejoin="round"/>
+    <path d="M58 76c-14-16-30-21-46-15 10 5 13 12 11 21 9-7 17-3 21 6 5-7 10-9 14-6z" fill="#9c2334" stroke="#c9a45c" stroke-linejoin="round"/>
+    <circle cx="60" cy="80" r="4" fill="#ff4d6d"/>
+    <circle cx="58.7" cy="78.6" r="1.2" fill="#ffd7dd"/>
+    <path d="M60 88c-10 8-15 18-13 28 2 10 8 15 13 17 5-2 11-7 13-17 2-10-3-20-13-28z" fill="#5e1220" stroke="#d9d9de" stroke-width="2.5"/>
+    <ellipse cx="60" cy="140" rx="7" ry="8" fill="#e6dcc6"/>
+    <circle cx="57.2" cy="139" r="2" fill="#26090f"/>
+    <circle cx="62.8" cy="139" r="1.9" fill="#26090f"/>
+    <path d="M56.5 146h7v3.5h-7z" fill="#e6dcc6"/>
+    <path d="M54.5 148L60 144l5.5 4-1.7 20-1.3 128L60 336l-2.5-38-1.3-128z" fill="#a3162f"/>
+    <path d="M60 150v178" stroke="#f3e9ec" stroke-width="1.4" opacity=".75"/>
+  </svg>`;
+  const run = () => {
+    const W = innerWidth, H = innerHeight, n = 5 + Math.floor(rand(0, 6));
+    const L = Math.hypot(W, H);
+    const step = 250, seg = 380, hop = 130; // interval between lines, flight along a single line, hop between lines
+    const flight = 250 + (n - 1) * step + 450;
+    const lines = [];
+    let prev = null;
+    for (let i = 0; i < n; i++) {
+      const a = rand(0, Math.PI * 2), c = [W * rand(.25, .75), H * rand(.25, .75)];
+      const d = [Math.cos(a), Math.sin(a)];
+      let s = [c[0] - d[0] * L, c[1] - d[1] * L], e = [c[0] + d[0] * L, c[1] + d[1] * L];
+      if (prev) { // enter from the end closer to where the sword ended the previous line
+        const ds = (s[0] - prev[0]) ** 2 + (s[1] - prev[1]) ** 2, de = (e[0] - prev[0]) ** 2 + (e[1] - prev[1]) ** 2;
+        if (de < ds) [s, e] = [e, s];
+      }
+      prev = e;
+      lines.push({ a, c, s, e, ang: Math.atan2(e[1] - s[1], e[0] - s[0]) });
+    }
+    const tr = (p, ang) => `translate(${p[0]}px,${p[1]}px) rotate(${(ang - Math.PI / 2) * 180 / Math.PI}deg)`;
+    let html = '';
+    const gs = rand(280, 460), [gx, gy] = lines[0].c;
+    html += `<i class="glow" style="left:${gx - gs / 2}px;top:${gy - gs / 2}px;width:${gs}px;height:${gs}px"></i>`;
+    lines.forEach(({ c }) => { html += `<i class="trail" style="left:${c[0]}px;top:${c[1]}px;width:${2 * L}px"></i>`; });
+    host.innerHTML = html + SWORD;
+    host.firstChild.animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: .95, transform: 'scale(1)', offset: .3 },
+      { opacity: .6, offset: .75 }, { opacity: 0, transform: 'scale(1.2)' }], { duration: flight + 900, fill: 'both', easing: 'ease-out' });
+    host.querySelectorAll('.trail').forEach((el, i) => {
+      const t = i * step, pass = flight + i * (seg + hop), dur = pass + seg + 350 - t;
+      const r = `translate(-50%,-50%) rotate(${lines[i].a * 180 / Math.PI}deg)`;
+      el.animate([{ opacity: 0, transform: `${r} scaleX(0)` }, { opacity: .95, transform: `${r} scaleX(1)`, offset: 420 / dur },
+        { opacity: .8, offset: (pass - t + 150) / dur }, { opacity: 0, transform: `${r} scaleX(1)` }],
+        { duration: dur, delay: t, fill: 'both', easing: 'ease-out' });
+    });
+    const T = flight + n * (seg + hop), f = lines[0];
+    const kf = [{ opacity: 0, transform: tr(f.s, f.ang), offset: 0 },
+      { opacity: 1, transform: tr(f.s, f.ang), offset: flight / T }];
+    lines.forEach((ln, i) => {
+      const t0 = flight + i * (seg + hop);
+      kf.push({ opacity: 1, transform: tr(ln.s, ln.ang), offset: t0 / T },
+        { opacity: 1, transform: tr(ln.e, ln.ang), offset: (t0 + seg) / T });
+    });
+    kf.push({ opacity: 0, transform: tr(prev, lines[n - 1].ang), offset: 1 });
+    host.querySelector('.sword').animate(kf, { duration: T, fill: 'both', easing: 'linear' });
+    setTimeout(() => { host.innerHTML = ''; }, T + 600);
+  };
+  const loop = () => setTimeout(() => { run(); loop(); }, rand(14000, 28000));
+  setTimeout(run, rand(2500, 5000));
+  loop();
+})();
 </script>
 </body>
 </html>
